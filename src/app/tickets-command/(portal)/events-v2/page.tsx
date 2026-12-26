@@ -20,7 +20,7 @@ export default async function EventConsoleIndex({ searchParams }: { searchParams
     unstable_rethrow(error);
     return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800">Could not load events. {error instanceof Error ? error.message : 'Try again.'}</div>;
   }
-  const events = data.data.filter((event) => event.kind !== 'side');
+  const events = data.data;
 
   return (
     <div className="event-console-v2 space-y-7">
@@ -30,7 +30,7 @@ export default async function EventConsoleIndex({ searchParams }: { searchParams
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">Event Console V2</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">Open an event to manage its setup, tickets, attendees, promotions, side events and people in one workspace.</p>
         </div>
-        <Link href="/tickets-command/events/new" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"><Plus className="h-4 w-4" /> New event</Link>
+        <Link href="/tickets-command/events-v2/new" className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700"><Plus className="h-4 w-4" /> New event</Link>
       </header>
 
       <div className="rounded-2xl border border-stone-200 bg-white shadow-sm">

@@ -6,12 +6,8 @@ import { nairaInputToMinor } from '@/tickets-portal/lib/money-input';
 import { DEFAULT_TIMEZONE } from '@/tickets-portal/lib/timezones';
 import { zonedInputToIso } from '@/tickets-portal/lib/zoned-time';
 import type { AdminTicketTier } from '@/tickets-portal/types/admin-tiers';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { ActionState } from '@/tickets-portal/actions/events';
-
-function tierReturnTo(formData: FormData, eventId: string) {
-  const expected = `/tickets-command/events-v2/${eventId}/tickets`;
-  return formData.get('returnTo') === expected ? expected : `/tickets-command/events/${eventId}`;
-}
 
 function parseBenefits(text: string): string[] {
   return text
@@ -113,7 +109,7 @@ export async function createTierAction(_prev: ActionState, formData: FormData): 
     return { error: e instanceof Error ? e.message : 'Could not create tier.' };
   }
 
-  redirect(tierReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'tickets'));
 }
 
 export async function updateTierAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -197,7 +193,7 @@ export async function updateTierAction(_prev: ActionState, formData: FormData): 
     return { error: e instanceof Error ? e.message : 'Could not update tier.' };
   }
 
-  redirect(tierReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'tickets'));
 }
 
 export async function deleteTierAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -214,5 +210,5 @@ export async function deleteTierAction(_prev: ActionState, formData: FormData): 
     return { error: e instanceof Error ? e.message : 'Could not remove tier.' };
   }
 
-  redirect(tierReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'tickets'));
 }

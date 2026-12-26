@@ -10,15 +10,10 @@ import {
 } from '@/tickets-portal/lib/tickets-api.server';
 import type { AdminEvent, EventStatus, Paginated } from '@/tickets-portal/types/admin-events';
 import { parseEventSchedule } from '@/tickets-portal/lib/event-schedule';
-import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
+import { EVENT_CONSOLE, eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 
 export type ActionState = { error?: string } | undefined;
-
-function eventReturnTo(formData: FormData, eventId: string, section: string) {
-  const expected = `/tickets-command/events-v2/${eventId}/${section}`;
-  return formData.get('returnTo') === expected ? expected : `/tickets-command/events/${eventId}`;
-}
 
 export async function createEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
@@ -106,9 +101,10 @@ export async function updateEventAction(_prev: ActionState, formData: FormData):
     return { error: e instanceof Error ? e.message : 'Could not update event.' };
   }
 
-  // The console header is a layout, which a redirect alone leaves showing the old values.
+  // Refreshes the settings page and the console header around it. No redirect: going back to
+  // the same page after revalidating leaves the form stuck on "saving" in production builds.
   revalidatePath(eventConsoleHref(eventId), 'layout');
-  redirect(eventReturnTo(formData, eventId, 'settings'));
+  return undefined;
 }
 
 export async function setEventStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -130,9 +126,10 @@ export async function setEventStatusAction(_prev: ActionState, formData: FormDat
     return { error: e instanceof Error ? e.message : 'Could not update status.' };
   }
 
-  // The console header is a layout, which a redirect alone leaves showing the old values.
+  // Refreshes the settings page and the console header around it. No redirect: going back to
+  // the same page after revalidating leaves the form stuck on "saving" in production builds.
   revalidatePath(eventConsoleHref(eventId), 'layout');
-  redirect(eventReturnTo(formData, eventId, 'settings'));
+  return undefined;
 }
 
 export async function deleteEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -148,7 +145,7 @@ export async function deleteEventAction(_prev: ActionState, formData: FormData):
     return { error: e instanceof Error ? e.message : 'Could not delete event.' };
   }
 
-  redirect(formData.get('returnTo') === '/tickets-command/events-v2' ? '/tickets-command/events-v2' : '/tickets-command/events');
+  redirect(EVENT_CONSOLE);
 }
 
 export type EventOption = { id: string; name: string };

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { EventConsoleNav } from '@/tickets-portal/components/events-v2/EventConsoleNav';
 import { EVENT_CONSOLE, formatEventDate, loadConsoleEvent } from '@/tickets-portal/lib/event-console';
 
@@ -33,9 +33,6 @@ export default async function EventConsoleLayout({ children, params }: {
             <p className="mt-2 break-all font-mono text-xs text-slate-500">{event.slug}</p>
             <p className="mt-3 text-sm text-slate-600">{formatEventDate(event.startsAt, event.timezone)} <span className="mx-1 text-slate-400">→</span> {formatEventDate(event.endsAt, event.timezone)} <span className="text-slate-500">· {event.timezone ?? 'Africa/Lagos'}</span></p>
           </div>
-          <Link href={`/tickets-command/events/${event._id}`} prefetch={false} className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            Current view <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
         </div>
         </div>
         <EventConsoleNav eventId={event._id} />

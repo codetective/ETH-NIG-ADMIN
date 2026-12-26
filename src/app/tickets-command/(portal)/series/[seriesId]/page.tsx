@@ -75,7 +75,7 @@ export default async function SeriesDetailPage({
           empty={
             <p className="p-12 text-center text-stone-500">
               No editions yet.{' '}
-              <Link href={`/tickets-command/events/new?seriesId=${id}`} className="underline">
+              <Link href={`/tickets-command/events-v2/new?seriesId=${id}`} className="underline">
                 Create the first event
               </Link>
             </p>

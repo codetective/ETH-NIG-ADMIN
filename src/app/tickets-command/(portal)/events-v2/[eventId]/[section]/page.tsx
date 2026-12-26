@@ -29,6 +29,7 @@ import type { ProgramAdmission } from '@/tickets-portal/types/admin-program-admi
 import type { AdminSideEvent } from '@/tickets-portal/types/admin-side-events';
 import type { PublicSpeakerPage } from '@/tickets-portal/types/public-speakers';
 import type { AdminPaymentDetail } from '@/tickets-portal/types/admin-payments';
+import type { AdminPartner } from '@/tickets-portal/types/admin-partners';
 import { TickerManager } from '@/tickets-portal/components/ticker/TickerManager';
 import { SCHEDULE_PAGE_SIZE, SCHEDULE_SECTION_OPTIONS, SCHEDULE_TYPE_OPTIONS, TICKER_PAGE_SIZE } from '@/tickets-portal/lib/schedule-options';
 import { formatInZone } from '@/tickets-portal/lib/zoned-time';
@@ -72,7 +73,7 @@ export default async function EventConsoleSection({ params, searchParams }: {
   if (section === 'tickets') {
     try {
       const tiers = await loadTiers(eventId);
-      return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Tickets & pricing" description="Manage the tiers, capacities, early bird prices and benefits sold for this event." /><div className={consoleCard}><EventTiersSection eventId={eventId} timezone={event.timezone} initialTiers={tiers} returnTo={sectionPath} /></div></div>;
+      return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Tickets & pricing" description="Manage the tiers, capacities, early bird prices and benefits sold for this event." /><div className={consoleCard}><EventTiersSection eventId={eventId} timezone={event.timezone} initialTiers={tiers} /></div></div>;
     } catch (error) { unstable_rethrow(error); return <ErrorCard error={error} label="ticket tiers" />; }
   }
 
@@ -84,7 +85,7 @@ export default async function EventConsoleSection({ params, searchParams }: {
       [tiers, fields] = await Promise.all([loadTiers(eventId), fetchAllEventFormFields(eventId)]);
       fields = fields.map((field) => ({ ...field, _id: normalizeDocumentId(field._id), eventId: normalizeDocumentId(field.eventId) }));
     } catch (error) { unstable_rethrow(error); loadError = error instanceof Error ? error.message : 'Could not load fields.'; }
-    return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Registration form" description="Build the questions attendees answer during checkout. Saved fields are specific to this event." /><FormFieldsManager eventId={eventId} fields={fields} tiers={tiers} fieldsLoadError={loadError} returnTo={sectionPath} /></div>;
+    return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Registration form" description="Build the questions attendees answer during checkout. Saved fields are specific to this event." /><FormFieldsManager eventId={eventId} fields={fields} tiers={tiers} fieldsLoadError={loadError} /></div>;
   }
 
   if (section === 'registrations') {
@@ -99,13 +100,14 @@ export default async function EventConsoleSection({ params, searchParams }: {
         <SectionHeader eyebrow="Attendees" title="Registrations" description="Review checkout status and open each registration for tickets, form answers and actions." />
         <p className="text-sm text-stone-500">{data.total} {data.total === 1 ? 'registration' : 'registrations'}</p>
         <RegistrationsExport eventId={eventId} failed={exportFailed} />
-        <DataTable head={<><th className={th}>Attendee</th><th className={th}>Ticket tier</th><th className={th}>Qty</th><th className={th}>Status</th><th className={th}>Total</th><th className={th}></th></>}>
-          {data.data.length === 0 ? <tr><td colSpan={6} className={`${td} py-14 text-center text-stone-500`}>No registrations yet.</td></tr> : data.data.map((raw) => {
+        <DataTable head={<><th className={th}>Attendee</th><th className={th}>Ticket tier</th><th className={th}>Qty</th><th className={th}>Status</th><th className={th}>Total</th><th className={th}>Created</th><th className={th}></th></>}>
+          {data.data.length === 0 ? <tr><td colSpan={7} className={`${td} py-14 text-center text-stone-500`}>No registrations yet.</td></tr> : data.data.map((raw) => {
             const reg = normalizeAdminRegistration(raw);
             return <tr key={reg._id} className="hover:bg-stone-50/70">
               <td className={td}><p className="font-medium text-stone-900">{reg.name || reg.email}</p>{reg.name ? <p className="text-xs text-stone-500">{reg.email}</p> : null}</td>
               <td className={td}>{names.get(reg.tierId) ?? 'Unknown tier'}</td><td className={`${td} tabular-nums`}>{reg.quantity}</td>
               <td className={`${td} capitalize`}>{reg.status}</td><td className={td}>{typeof reg.finalAmount === 'number' ? formatMinorToNgn(reg.finalAmount) : '—'}</td>
+              <td className={`${td} whitespace-nowrap`}>{formatEventDate(reg.createdAt, event.timezone)}</td>
               <td className={`${td} text-right`}><Link href={`${sectionPath}/${reg._id}`} className="font-semibold text-stone-900 hover:underline">Open</Link></td>
             </tr>;
           })}
@@ -147,7 +149,7 @@ export default async function EventConsoleSection({ params, searchParams }: {
         loadTiers(eventId),
         ticketsApiGet<ProgramAdmission[]>(`/admin/events/${eventId}/program-admission`),
       ]);
-      return <div className="space-y-6"><SectionHeader eyebrow="Eligibility" title="Program access" description="Choose which ticket tiers qualify attendees for hackathon and founders pitch applications." /><div className={consoleCard}><ProgramAdmissionSection eventId={eventId} tiers={tiers} admission={admission} returnTo={sectionPath} /></div><div className="grid gap-3 sm:grid-cols-2"><Link href="/tickets-command/programs/hackathon" className="rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium text-stone-800 hover:bg-stone-50">Review hackathon applications <ArrowRight className="ml-1 inline h-4 w-4" /></Link><Link href="/tickets-command/programs/pitch" className="rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium text-stone-800 hover:bg-stone-50">Review pitch applications <ArrowRight className="ml-1 inline h-4 w-4" /></Link></div></div>;
+      return <div className="space-y-6"><SectionHeader eyebrow="Eligibility" title="Program access" description="Choose which ticket tiers qualify attendees for hackathon and founders pitch applications." /><div className={consoleCard}><ProgramAdmissionSection eventId={eventId} tiers={tiers} admission={admission} /></div><div className="grid gap-3 sm:grid-cols-2"><Link href="/tickets-command/programs/hackathon" className="rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium text-stone-800 hover:bg-stone-50">Review hackathon applications <ArrowRight className="ml-1 inline h-4 w-4" /></Link><Link href="/tickets-command/programs/pitch" className="rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium text-stone-800 hover:bg-stone-50">Review pitch applications <ArrowRight className="ml-1 inline h-4 w-4" /></Link></div></div>;
     } catch (error) { unstable_rethrow(error); return <ErrorCard error={error} label="program access" />; }
   }
 
@@ -188,6 +190,19 @@ export default async function EventConsoleSection({ params, searchParams }: {
         </DataTable>
       </div>;
     } catch (error) { unstable_rethrow(error); return <ErrorCard error={error} label="sponsors" />; }
+  }
+
+  if (section === 'partners') {
+    try {
+      const partners = await ticketsApiGet<AdminPartner[]>(`/partners${toQuery({ event: event.slug })}`);
+      return <div className="space-y-6">
+        <SectionHeader eyebrow="People" title="Partners" description="Active partner profiles displayed for this event, including shared partners." />
+        <p className="text-sm text-slate-500">{partners.length} active {partners.length === 1 ? 'partner' : 'partners'}</p>
+        <DataTable head={<><th className={th}>Partner</th><th className={th}>Category</th><th className={th}>Scope</th><th className={th}>Website</th></>}>
+          {partners.length === 0 ? <tr><td colSpan={4} className={`${td} py-14 text-center text-slate-500`}>{event.status === 'draft' ? 'Partners appear here once the event is published.' : 'No active partners appear for this event.'}</td></tr> : partners.map((partner) => <tr key={partner._id} className="hover:bg-slate-50"><td className={td}><p className="font-semibold text-slate-900">{partner.name}</p></td><td className={`${td} capitalize`}>{partner.category || '—'}</td><td className={td}>{partner.eventSlug ? 'This event' : 'Shared'}</td><td className={td}>{/^https?:\/\//i.test(partner.website ?? '') ? <a href={partner.website} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 hover:underline">Visit website</a> : '—'}</td></tr>)}
+        </DataTable>
+      </div>;
+    } catch (error) { unstable_rethrow(error); return <ErrorCard error={error} label="partners" />; }
   }
 
   if (section === 'ticker') {

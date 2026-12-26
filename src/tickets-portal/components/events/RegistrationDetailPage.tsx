@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound, redirect, unstable_rethrow } from 'next/navigation';
+import { notFound, unstable_rethrow } from 'next/navigation';
 import { ticketsApiGet } from '@/tickets-portal/lib/tickets-api.server';
 import type { AdminEvent, Paginated } from '@/tickets-portal/types/admin-events';
 import type { AdminTicketTier } from '@/tickets-portal/types/admin-tiers';
@@ -79,9 +79,8 @@ export default async function RegistrationDetailPage({
   }
 
   const eventNormalizedId = normalizeDocumentId(event._id);
-  if (sideEvent && event.kind !== "side") notFound();
-  const eventPath = consoleEventPath ?? `/tickets-command/${event.kind === "side" ? "side-events" : "events"}/${eventNormalizedId}`;
-  if (event.kind === "side" && !sideEvent) redirect(`${eventPath}/registrations/${registrationId}`);
+  if (sideEvent !== (event.kind === 'side')) notFound();
+  const eventPath = consoleEventPath ?? `/tickets-command/side-events/${eventNormalizedId}`;
 
   let rawReg: AdminRegistration;
   try {

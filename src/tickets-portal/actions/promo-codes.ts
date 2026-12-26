@@ -7,6 +7,7 @@ import {
   ticketsApiPatch,
   ticketsApiPost,
 } from '@/tickets-portal/lib/tickets-api.server';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { AdminPromoCode, PromoCodeDiscountType } from '@/tickets-portal/types/admin-promo-codes';
 
 export type PromoCodeActionState = { error?: string; ok?: boolean } | undefined;
@@ -23,7 +24,7 @@ function parseOwner(formData: FormData): Owner | null {
 
 function revalidateOwnerPromos(owner: Owner) {
   if (owner.kind === 'event') {
-    revalidatePath(`/tickets-command/events/${owner.id}`);
+    revalidatePath(eventConsoleHref(owner.id, 'promotions'));
     return;
   }
   const base = owner.kind === 'influencer' ? 'influencers' : 'communities';

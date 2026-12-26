@@ -7,6 +7,7 @@ import { updateEventApplicationStatus } from '@/tickets-portal/actions/event-con
 import { ApplicationStatusSubmit } from '@/tickets-portal/components/events-v2/ApplicationStatusSubmit';
 import type { SpeakerApplication, SponsorApplication } from '@/tickets-portal/types/admin-collab-applications';
 import type { AdminPartnerApplication } from '@/tickets-portal/types/admin-partners';
+import { MessagePanel } from '@/tickets-portal/components/messages/MessageButton';
 import { APPLICATION_KINDS, isApplicationKind } from '@/tickets-portal/lib/application-kinds';
 
 export const dynamic = 'force-dynamic';
@@ -44,6 +45,7 @@ export default async function EventApplicationDetail({ params }: { params: Promi
           {sponsor ? <><Field label="Organisation" value={sponsor.companyName} /><Field label="Website" value={sponsor.website} /><Field label="Sponsor type" value={sponsor.sponsorType} /><Field label="Section" value={sponsor.section} /><Field label="Budget" value={sponsor.budget} /><Field label="Interest" value={sponsor.interest} /><Field label="Objective" value={sponsor.objective} /><Field label="Notes" value={sponsor.notes} /></> : null}
           {speaker ? <><Field label="Role" value={speaker.role} /><Field label="Company" value={speaker.company} /><Field label="Topic" value={speaker.topicTitle} /><Field label="Track" value={speaker.topicTrack} /><Field label="Speaking format" value={speaker.speakingFormat} /><Field label="X (Twitter)" value={speaker.twitterUrl} /><Field label="LinkedIn" value={speaker.linkedinUrl} /><Field label="Biography" value={speaker.bio} /><Field label="Audience takeaway" value={speaker.audienceTakeaway} /><Field label="Prior talks" value={speaker.priorTalks} /><Field label="Availability" value={speaker.availability} /></> : null}
         </dl>
+        <div className="mt-8 border-t border-slate-100 pt-5"><MessagePanel targetType={APPLICATION_KINDS[kind].message} targetId={applicationId} recipientLabel={displayName} /></div>
       </div>
       <form action={updateEventApplicationStatus} className={consoleCard}>
         <h3 className="text-base font-bold text-slate-900">Review status</h3>

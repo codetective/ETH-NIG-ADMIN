@@ -7,12 +7,8 @@ import { getRegistrationFieldPreset } from '@/tickets-portal/lib/registration-fi
 import { loadExistingKeysAndNextSort } from '@/tickets-portal/data/event-form-fields-read';
 import type { AdminFormField, FormFieldType } from '@/tickets-portal/types/admin-form-fields';
 import type { RegistrationDraftRowPayload } from '@/tickets-portal/types/registration-draft';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { ActionState } from '@/tickets-portal/actions/events';
-
-function fieldsReturnTo(formData: FormData, eventId: string) {
-  const expected = `/tickets-command/events-v2/${eventId}/fields`;
-  return formData.get('returnTo') === expected ? expected : `/tickets-command/events/${eventId}?tab=fields`;
-}
 
 const TYPES: FormFieldType[] = ['text', 'textarea', 'select', 'checkbox', 'number', 'date'];
 
@@ -178,7 +174,7 @@ export async function commitRegistrationDraftAction(
     };
   }
 
-  redirect(fieldsReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'fields'));
 }
 
 export async function updateFormFieldAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -224,7 +220,7 @@ export async function updateFormFieldAction(_prev: ActionState, formData: FormDa
     return { error: e instanceof Error ? e.message : 'Could not update field.' };
   }
 
-  redirect(fieldsReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'fields'));
 }
 
 export async function deleteFormFieldAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -241,5 +237,5 @@ export async function deleteFormFieldAction(_prev: ActionState, formData: FormDa
     return { error: e instanceof Error ? e.message : 'Could not delete field.' };
   }
 
-  redirect(fieldsReturnTo(formData, eventId));
+  redirect(eventConsoleHref(eventId, 'fields'));
 }

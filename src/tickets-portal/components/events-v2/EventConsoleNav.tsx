@@ -10,7 +10,7 @@ const groups = [
   { label: 'Attendees', first: 'registrations', sections: ['registrations', 'communications', 'check-in'], icon: UsersRound },
   { label: 'Finance', first: 'payments', sections: ['payments', 'promotions'], icon: CreditCard },
   { label: 'Program', first: 'programs', sections: ['programs', 'side-events', 'schedule', 'ticker'], icon: Workflow },
-  { label: 'People', first: 'speakers', sections: ['speakers', 'sponsors', 'applications'], icon: Mic },
+  { label: 'People', first: 'speakers', sections: ['speakers', 'sponsors', 'partners', 'applications'], icon: Mic },
 ] as const;
 
 const sectionLabels: Record<string, string> = {
@@ -24,6 +24,7 @@ const peopleTabs = [
   { key: 'speaker-applications', label: 'Speaker applications', path: 'applications/speakers' },
   { key: 'sponsors', label: 'Sponsors', path: 'sponsors' },
   { key: 'sponsor-applications', label: 'Sponsor applications', path: 'applications/sponsors' },
+  { key: 'partners', label: 'Partners', path: 'partners' },
   { key: 'partner-applications', label: 'Partner applications', path: 'applications/partners' },
 ] as const;
 

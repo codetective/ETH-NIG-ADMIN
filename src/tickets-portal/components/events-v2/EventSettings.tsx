@@ -15,7 +15,6 @@ export function EventSettings({ event }: { event: AdminEvent }) {
   const [deleteState, deleteAction, deleting] = useActionState(deleteEventAction, undefined as ActionState);
   const timezone = event.timezone || DEFAULT_TIMEZONE;
   const [clearDays, setClearDays] = useState(false);
-  const returnTo = `/tickets-command/events-v2/${event._id}/settings`;
 
   return (
     <div className="space-y-7">
@@ -31,7 +30,6 @@ export function EventSettings({ event }: { event: AdminEvent }) {
             <form key={status} action={statusAction}>
               <input type="hidden" name="eventId" value={event._id} />
               <input type="hidden" name="status" value={status} />
-              <input type="hidden" name="returnTo" value={returnTo} />
               <button type="submit" disabled={statusPending || event.status === status} className="rounded-lg border border-stone-200 px-3.5 py-2 text-sm font-medium capitalize text-stone-700 hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-40">{status}</button>
             </form>
           ))}
@@ -46,7 +44,6 @@ export function EventSettings({ event }: { event: AdminEvent }) {
         {updateState?.error ? <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{updateState.error}</p> : null}
         <form action={updateAction} className="mt-5 space-y-5">
           <input type="hidden" name="eventId" value={event._id} />
-          <input type="hidden" name="returnTo" value={returnTo} />
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="v2-event-name" className={consoleLabel}>Event name</label>
@@ -115,7 +112,6 @@ export function EventSettings({ event }: { event: AdminEvent }) {
           {deleteState?.error ? <p role="alert" className="mt-3 text-sm text-red-700">{deleteState.error}</p> : null}
           <form action={deleteAction} className="mt-4 flex flex-wrap items-center gap-3">
             <input type="hidden" name="eventId" value={event._id} />
-            <input type="hidden" name="returnTo" value="/tickets-command/events-v2" />
             <label className="flex w-full items-center gap-2 text-xs text-red-800"><input type="checkbox" required /> I understand this event will be removed from the dashboard.</label>
             <button type="submit" disabled={deleting} className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-50 disabled:opacity-50">{deleting ? 'Deleting…' : 'Delete event'}</button>
           </form>

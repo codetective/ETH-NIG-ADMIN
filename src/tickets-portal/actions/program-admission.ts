@@ -4,6 +4,7 @@ import { unstable_rethrow } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { ticketsApiPatch } from '@/tickets-portal/lib/tickets-api.server';
 import { isObjectId } from '@/tickets-portal/lib/is-object-id';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { ActionState } from '@/tickets-portal/actions/events';
 import type { ProgramAdmission } from '@/tickets-portal/types/admin-program-admission';
 
@@ -72,9 +73,6 @@ export async function saveProgramAdmissionAction(
     };
   }
 
-  revalidatePath(`/tickets-command/events/${eventId}`);
-  if (formData.get('returnTo') === `/tickets-command/events-v2/${eventId}/programs`) {
-    revalidatePath(`/tickets-command/events-v2/${eventId}/programs`);
-  }
+  revalidatePath(eventConsoleHref(eventId, 'programs'));
   return undefined;
 }

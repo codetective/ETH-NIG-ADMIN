@@ -2,17 +2,16 @@
 
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { ticketsApiDelete, ticketsApiPost } from '@/tickets-portal/lib/tickets-api.server';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { AdminRegistration } from '@/tickets-portal/types/admin-registrations';
 
+/** Main events live in the console; side events in the console of their parent, or on their own pages. */
 function eventPath(formData: FormData, eventId: string): string {
+  if (formData.get('eventKind') !== 'side') return eventConsoleHref(eventId);
   const consolePath = String(formData.get('consoleEventPath') ?? '');
-  const validId = /^[a-f0-9]{24}$/i.test(eventId);
-  const allowed = formData.get('eventKind') === 'side'
-    ? validId && new RegExp(`^/tickets-command/events-v2/[a-f0-9]{24}/side-events/${eventId}$`, 'i').test(consolePath)
-    : validId && consolePath === `/tickets-command/events-v2/${eventId}`;
-  if (allowed) return consolePath;
-  const section = formData.get("eventKind") === "side" ? "side-events" : "events";
-  return `/tickets-command/${section}/${encodeURIComponent(eventId)}`;
+  const allowed = /^[a-f0-9]{24}$/i.test(eventId)
+    && new RegExp(`^/tickets-command/events-v2/[a-f0-9]{24}/side-events/${eventId}$`, 'i').test(consolePath);
+  return allowed ? consolePath : `/tickets-command/side-events/${encodeURIComponent(eventId)}`;
 }
 
 export type RegistrationActionState = { error?: string } | undefined;

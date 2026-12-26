@@ -1,4 +1,4 @@
-import { notFound, unstable_rethrow } from 'next/navigation';
+import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { ticketsApiGet } from '@/tickets-portal/lib/tickets-api.server';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 import type { AdminEvent } from '@/tickets-portal/types/admin-events';
@@ -9,7 +9,7 @@ export async function loadConsoleEvent(eventId: string): Promise<AdminEvent> {
   if (!/^[a-f0-9]{24}$/i.test(eventId)) notFound();
   try {
     const raw = await ticketsApiGet<AdminEvent>(`/admin/events/${eventId}`);
-    if (raw.kind === 'side') notFound();
+    if (raw.kind === 'side') redirect(`/tickets-command/side-events/${eventId}`);
     return { ...raw, _id: normalizeDocumentId(raw._id) };
   } catch (error) {
     unstable_rethrow(error);

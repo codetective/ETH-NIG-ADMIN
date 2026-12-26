@@ -3,6 +3,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { ticketsApiPatch } from '@/tickets-portal/lib/tickets-api.server';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import type { ApplicationStatus } from '@/tickets-portal/types/admin-applications';
 
 export type ApplicationActionState = { error?: string; ok?: boolean } | undefined;
@@ -76,8 +77,7 @@ async function updateApplicationStatus(
   }
 
   if (eventId) {
-    revalidatePath(`/tickets-command/events/${eventId}`);
-    revalidatePath(`/tickets-command/events/${eventId}/${page}`);
+    revalidatePath(eventConsoleHref(eventId, `applications/${page}`));
   }
   revalidatePath('/tickets-command/program');
   return { ok: true };

@@ -181,7 +181,7 @@ function EarlyBirdFields({
   );
 }
 
-function AddTierForm({ eventId, timezone, onDone, returnTo }: { eventId: string; timezone: string; onDone?: () => void; returnTo?: string }) {
+function AddTierForm({ eventId, timezone, onDone }: { eventId: string; timezone: string; onDone?: () => void }) {
   const [state, action, pending] = useActionState(createTierAction, undefined as ActionState);
   const [isFree, setIsFree] = useState(false);
 
@@ -194,7 +194,6 @@ function AddTierForm({ eventId, timezone, onDone, returnTo }: { eventId: string;
       ) : null}
       <form action={action} className="space-y-4">
         <input type="hidden" name="eventId" value={eventId} />
-        {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
         <div>
           <label className={labelClass} htmlFor="new-tier-name">
             Name
@@ -296,7 +295,7 @@ function AddTierForm({ eventId, timezone, onDone, returnTo }: { eventId: string;
   );
 }
 
-function TierRow({ tier, eventId, timezone, returnTo }: { tier: AdminTicketTier; eventId: string; timezone: string; returnTo?: string }) {
+function TierRow({ tier, eventId, timezone }: { tier: AdminTicketTier; eventId: string; timezone: string }) {
   const id = tierId(tier);
   const [updateState, updateAction, updatePending] = useActionState(updateTierAction, undefined as ActionState);
   const [deleteState, deleteAction, deletePending] = useActionState(deleteTierAction, undefined as ActionState);
@@ -318,7 +317,6 @@ function TierRow({ tier, eventId, timezone, returnTo }: { tier: AdminTicketTier;
         <td className="py-3 text-right">
           <form action={deleteAction} className="inline">
             <input type="hidden" name="eventId" value={eventId} />
-            {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
             <input type="hidden" name="tierId" value={id} />
             <button
               type="submit"
@@ -354,7 +352,6 @@ function TierRow({ tier, eventId, timezone, returnTo }: { tier: AdminTicketTier;
                 ) : null}
                 <form action={updateAction} className="max-w-lg space-y-3">
                   <input type="hidden" name="eventId" value={eventId} />
-                  {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
                   <input type="hidden" name="tierId" value={id} />
                   <div>
                     <label className={labelClass} htmlFor={`name-${id}`}>
@@ -487,12 +484,10 @@ export function EventTiersSection({
   eventId,
   timezone = DEFAULT_TIMEZONE,
   initialTiers,
-  returnTo,
 }: {
   eventId: string;
   timezone?: string;
   initialTiers: AdminTicketTier[];
-  returnTo?: string;
 }) {
   const [showAddPanel, setShowAddPanel] = useState(false);
   const count = initialTiers.length;
@@ -519,7 +514,7 @@ export function EventTiersSection({
       </div>
 
       <TierSlideout open={showAddPanel} title="New tier" onClose={() => setShowAddPanel(false)}>
-        <AddTierForm eventId={eventId} timezone={timezone} onDone={() => setShowAddPanel(false)} returnTo={returnTo} />
+        <AddTierForm eventId={eventId} timezone={timezone} onDone={() => setShowAddPanel(false)} />
       </TierSlideout>
 
       {count === 0 ? (
@@ -550,7 +545,7 @@ export function EventTiersSection({
               </tr>
             </thead>
             {initialTiers.map((tier) => (
-              <TierRow key={tierId(tier)} tier={tier} eventId={eventId} timezone={timezone} returnTo={returnTo} />
+              <TierRow key={tierId(tier)} tier={tier} eventId={eventId} timezone={timezone} />
             ))}
           </table>
         </div>
