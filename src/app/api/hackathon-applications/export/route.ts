@@ -11,7 +11,7 @@ import type { HackathonApplication } from '@/tickets-portal/types/admin-hackatho
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const FILTER_KEYS = ['status', 'track', 'tier', 'from', 'to', 'q'];
+const FILTER_KEYS = ['status', 'track', 'tier', 'from', 'to', 'q', 'event'];
 
 export async function GET(req: NextRequest) {
   const token = (await cookies()).get(TICKETS_SESSION_COOKIE)?.value;

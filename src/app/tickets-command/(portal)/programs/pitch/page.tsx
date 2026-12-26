@@ -12,6 +12,8 @@ import {
 } from '@/tickets-portal/types/admin-pitch-application';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 import { ProgramsTabs } from '@/tickets-portal/components/programs/ProgramsTabs';
+import { EventFilter } from '@/tickets-portal/components/ui/EventFilter';
+import { fetchEventOptions } from '@/tickets-portal/data/event-options-read';
 import {
   PROGRAM_APPLICATION_STATUSES,
   fmtDate,
@@ -43,6 +45,7 @@ export default async function PitchApplicationsPage({
     from: one(sp.from),
     to: one(sp.to),
     q: one(sp.q),
+    event: one(sp.event),
   };
   const page = Math.max(1, parseInt(one(sp.page) || '1', 10) || 1);
   const limit = 20;
@@ -52,6 +55,7 @@ export default async function PitchApplicationsPage({
 
   let result: ApplicationPage<PitchApplication> | null = null;
   let loadError: string | null = null;
+  const events = fetchEventOptions();
   try {
     result = await ticketsApiGet<ApplicationPage<PitchApplication>>(
       `/admin/pitch-applications?${query.toString()}`,
@@ -87,6 +91,8 @@ export default async function PitchApplicationsPage({
         method="get"
         className="flex flex-wrap items-end gap-2 rounded-lg border border-stone-200 bg-white p-3"
       >
+        {filters.event ? <input type="hidden" name="event" value={filters.event} /> : null}
+        <EventFilter events={await events} />
         <input
           name="q"
           defaultValue={filters.q}

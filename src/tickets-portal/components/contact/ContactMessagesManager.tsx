@@ -7,6 +7,7 @@ import { updateContactMessageStatusAction } from '@/tickets-portal/actions/conta
 import type { ActionState } from '@/tickets-portal/actions/events';
 import { useToast } from '@/tickets-portal/components/ui/ToastProvider';
 import { StatusFilter } from '@/tickets-portal/components/ui/StatusFilter';
+import { EventFilter, type EventOption } from '@/tickets-portal/components/ui/EventFilter';
 import { TableCard } from '@/tickets-portal/components/ui/TableCard';
 import { RowCheckbox, SelectAllCheckbox, useRowSelection } from '@/tickets-portal/components/ui/RowSelection';
 import { MessageComposer } from '@/tickets-portal/components/messages/MessageComposer';
@@ -45,10 +46,12 @@ export function ContactMessagesManager({
   items,
   total,
   filtered,
+  events,
 }: {
   items: ContactMessage[];
   total: number;
   filtered: boolean;
+  events: EventOption[] | null;
 }) {
   const toast = useToast();
   const [selected, setSelected] = useState<ContactMessage | null>(null);
@@ -81,6 +84,7 @@ export function ContactMessagesManager({
               Reply to selected ({selection.selected.length})
             </MessageButton>
           ) : null}
+          <EventFilter events={events} />
           <StatusFilter statuses={CONTACT_MESSAGE_STATUSES} />
         </div>
       </div>

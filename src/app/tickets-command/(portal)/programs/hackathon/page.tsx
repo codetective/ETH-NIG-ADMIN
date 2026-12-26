@@ -10,6 +10,8 @@ import {
 } from '@/tickets-portal/types/admin-hackathon-application';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 import { ProgramsTabs } from '@/tickets-portal/components/programs/ProgramsTabs';
+import { EventFilter } from '@/tickets-portal/components/ui/EventFilter';
+import { fetchEventOptions } from '@/tickets-portal/data/event-options-read';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,6 +59,7 @@ export default async function HackathonApplicationsPage({
     from: one(sp.from),
     to: one(sp.to),
     q: one(sp.q),
+    event: one(sp.event),
   };
   const page = Math.max(1, parseInt(one(sp.page) || '1', 10) || 1);
   const limit = 20;
@@ -66,6 +69,7 @@ export default async function HackathonApplicationsPage({
 
   let result: ApplicationPage<HackathonApplication> | null = null;
   let loadError: string | null = null;
+  const events = fetchEventOptions();
   try {
     result = await ticketsApiGet<ApplicationPage<HackathonApplication>>(
       `/admin/hackathon-applications?${query.toString()}`,
@@ -101,6 +105,8 @@ export default async function HackathonApplicationsPage({
         method="get"
         className="flex flex-wrap items-end gap-2 rounded-lg border border-stone-200 bg-white p-3"
       >
+        {filters.event ? <input type="hidden" name="event" value={filters.event} /> : null}
+        <EventFilter events={await events} />
         <input
           name="q"
           defaultValue={filters.q}

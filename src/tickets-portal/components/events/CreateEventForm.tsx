@@ -6,16 +6,27 @@ import Link from 'next/link';
 import { slugifyFromTitle } from '@/tickets-portal/lib/slugify';
 import { TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
 import { CreateIntegrationHint } from '@/tickets-portal/components/events/IntegrationHintCollapsible';
+import type { SeriesOption } from '@/tickets-portal/data/series-read';
 import { EventDaysEditor } from '@/tickets-portal/components/events/EventDaysEditor';
 
 const fieldClass =
   'w-full rounded-md border border-stone-200 bg-white px-3 py-2.5 text-[15px] text-stone-900 outline-none focus:border-stone-300 focus:ring-2 focus:ring-stone-900/10';
 const labelClass = 'mb-1.5 block text-[13px] font-medium text-stone-700';
 
-export function CreateEventForm() {
+export function CreateEventForm({
+  series,
+  initialSeriesId,
+}: {
+  /** null = the series list failed to load */
+  series: SeriesOption[] | null;
+  initialSeriesId?: string;
+}) {
   const [state, formAction, pending] = useActionState(createEventAction, undefined as ActionState);
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
+  const [seriesId, setSeriesId] = useState(
+    series?.some((s) => s.id === initialSeriesId) ? (initialSeriesId ?? '') : '',
+  );
 
   function generateSlugFromTitle() {
     const next = slugifyFromTitle(name);
@@ -26,7 +37,8 @@ export function CreateEventForm() {
     <div className="max-w-lg space-y-6">
       <CreateIntegrationHint />
 
-      <form action={formAction} className="space-y-5">
+      {/* preventDefault on reset keeps typed values when the action returns an error */}
+      <form action={formAction} onReset={(e) => e.preventDefault()} className="space-y-5">
         {state?.error ? (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-[14px] text-red-800">
             {state.error}
@@ -78,6 +90,48 @@ export function CreateEventForm() {
             stable marketing URL.
           </p>
         </div>
+
+        <div>
+          <label htmlFor="seriesId" className={labelClass}>
+            Series <span className="font-normal text-stone-400">(optional)</span>
+          </label>
+          <select
+            id="seriesId"
+            name="seriesId"
+            value={seriesId}
+            onChange={(e) => setSeriesId(e.target.value)}
+            disabled={series === null}
+            className={fieldClass}
+          >
+            <option value="">No series</option>
+            {series?.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          {series === null ? (
+            <p className="mt-1.5 text-[12px] text-red-700">Could not load series. Reload to choose one.</p>
+          ) : null}
+        </div>
+
+        {seriesId ? (
+          <div>
+            <label htmlFor="editionKey" className={labelClass}>
+              Edition key
+            </label>
+            <input
+              id="editionKey"
+              name="editionKey"
+              required
+              maxLength={40}
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              className={fieldClass}
+              placeholder="2027"
+              autoComplete="off"
+            />
+          </div>
+        ) : null}
 
         <div>
           <label htmlFor="startsAt" className={labelClass}>

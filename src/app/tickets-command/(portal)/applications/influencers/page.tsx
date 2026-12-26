@@ -3,6 +3,7 @@ import { ApplicationsManager } from '@/tickets-portal/components/applications/Ap
 import { HowItWorks } from '@/tickets-portal/components/ui/HowItWorks';
 import { Pagination } from '@/tickets-portal/components/ui/Pagination';
 import { unstable_rethrow } from 'next/navigation';
+import { fetchEventOptions } from '@/tickets-portal/data/event-options-read';
 import {
   ADMIN_PAGE_SIZE,
   parseListParams,
@@ -19,12 +20,13 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function InfluencerApplicationsPage({ searchParams }: { searchParams: Promise<ListSearchParams> }) {
-  const { page, status } = parseListParams(await searchParams, APPLICATION_STATUSES);
+  const { page, status, event } = parseListParams(await searchParams, APPLICATION_STATUSES);
+  const events = fetchEventOptions();
   try {
     const data = await ticketsApiGet<ApplicationPage<InfluencerApplication>>(
-      `/admin/influencer-applications${toQuery({ page, limit: ADMIN_PAGE_SIZE, status })}`,
+      `/admin/influencer-applications${toQuery({ page, limit: ADMIN_PAGE_SIZE, status, event })}`,
     );
-    redirectIfPastLastPage('/tickets-command/applications/influencers', page, ADMIN_PAGE_SIZE, data.total, { status });
+    redirectIfPastLastPage('/tickets-command/applications/influencers', page, ADMIN_PAGE_SIZE, data.total, { status, event });
     return (
       <div className="space-y-4">
         <HowItWorks
@@ -35,13 +37,13 @@ export default async function InfluencerApplicationsPage({ searchParams }: { sea
             'The applicant is emailed when you set the status to accepted or rejected.',
           ]}
         />
-        <ApplicationsManager kind="influencer" items={data.items} total={data.total} filtered={Boolean(status)} />
+        <ApplicationsManager kind="influencer" items={data.items} total={data.total} filtered={Boolean(status || event)} events={await events} />
         <Pagination
           basePath="/tickets-command/applications/influencers"
           page={page}
           limit={ADMIN_PAGE_SIZE}
           total={data.total}
-          params={{ status }}
+          params={{ status, event }}
         />
       </div>
     );

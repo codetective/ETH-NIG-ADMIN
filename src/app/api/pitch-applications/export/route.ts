@@ -11,7 +11,7 @@ import type { PitchApplication } from '@/tickets-portal/types/admin-pitch-applic
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const FILTER_KEYS = ['status', 'sector', 'stage', 'slot', 'tier', 'from', 'to', 'q'];
+const FILTER_KEYS = ['status', 'sector', 'stage', 'slot', 'tier', 'from', 'to', 'q', 'event'];
 
 export async function GET(req: NextRequest) {
   const token = (await cookies()).get(TICKETS_SESSION_COOKIE)?.value;

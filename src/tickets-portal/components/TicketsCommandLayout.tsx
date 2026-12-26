@@ -19,6 +19,7 @@ import {
   BookOpen,
   Globe,
   PlusCircle,
+  Repeat,
   Ticket,
   ClipboardList,
   Briefcase,
@@ -35,6 +36,7 @@ import { ToastProvider } from '@/tickets-portal/components/ui/ToastProvider';
 const TICKETS_NAV = [
   { href: '/tickets-command', label: 'Overview', icon: LayoutDashboard },
   { href: '/tickets-command/events', label: 'Events', icon: Calendar },
+  { href: '/tickets-command/series', label: 'Event Series', icon: Repeat },
   { href: '/tickets-command/events-v2', label: 'Event Console V2', icon: PanelsTopLeft },
   { href: '/tickets-command/side-events', label: 'Side Events', icon: CalendarPlus },
   { href: '/tickets-command/program', label: 'ETH & LBW', icon: Handshake },

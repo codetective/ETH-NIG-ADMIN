@@ -3,6 +3,7 @@ import { CONTACT_MESSAGE_STATUSES, type ContactMessagePage } from '@/tickets-por
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 import { ContactMessagesManager } from '@/tickets-portal/components/contact/ContactMessagesManager';
 import { Pagination } from '@/tickets-portal/components/ui/Pagination';
+import { fetchEventOptions } from '@/tickets-portal/data/event-options-read';
 import {
   ADMIN_PAGE_SIZE,
   parseListParams,
@@ -21,9 +22,10 @@ export default async function ContactMessagesPage({
   const params = parseListParams(await searchParams, CONTACT_MESSAGE_STATUSES);
   let page: ContactMessagePage | null = null;
   let loadError: string | null = null;
+  const events = fetchEventOptions();
   try {
     page = await ticketsApiGet<ContactMessagePage>(
-      `/admin/contact-messages${toQuery({ page: params.page, limit: ADMIN_PAGE_SIZE, status: params.status })}`,
+      `/admin/contact-messages${toQuery({ page: params.page, limit: ADMIN_PAGE_SIZE, status: params.status, event: params.event })}`,
     );
   } catch (e) {
     loadError = e instanceof Error ? e.message : 'Failed to load messages';
@@ -32,6 +34,7 @@ export default async function ContactMessagesPage({
   if (page) {
     redirectIfPastLastPage('/tickets-command/contact', params.page, ADMIN_PAGE_SIZE, page.total, {
       status: params.status,
+      event: params.event,
     });
   }
 
@@ -61,14 +64,15 @@ export default async function ContactMessagesPage({
           <ContactMessagesManager
             items={items}
             total={page?.total ?? 0}
-            filtered={Boolean(params.status)}
+            filtered={Boolean(params.status || params.event)}
+            events={await events}
           />
           <Pagination
             basePath="/tickets-command/contact"
             page={params.page}
             limit={ADMIN_PAGE_SIZE}
             total={page?.total ?? 0}
-            params={{ status: params.status }}
+            params={{ status: params.status, event: params.event }}
           />
         </>
       )}

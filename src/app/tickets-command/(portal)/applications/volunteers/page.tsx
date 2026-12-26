@@ -2,6 +2,7 @@ import { ticketsApiGet } from '@/tickets-portal/lib/tickets-api.server';
 import { ApplicationsManager } from '@/tickets-portal/components/applications/ApplicationsManager';
 import { Pagination } from '@/tickets-portal/components/ui/Pagination';
 import { unstable_rethrow } from 'next/navigation';
+import { fetchEventOptions } from '@/tickets-portal/data/event-options-read';
 import {
   ADMIN_PAGE_SIZE,
   parseListParams,
@@ -18,21 +19,22 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function VolunteerApplicationsPage({ searchParams }: { searchParams: Promise<ListSearchParams> }) {
-  const { page, status } = parseListParams(await searchParams, APPLICATION_STATUSES);
+  const { page, status, event } = parseListParams(await searchParams, APPLICATION_STATUSES);
+  const events = fetchEventOptions();
   try {
     const data = await ticketsApiGet<ApplicationPage<VolunteerApplication>>(
-      `/admin/volunteer-applications${toQuery({ page, limit: ADMIN_PAGE_SIZE, status })}`,
+      `/admin/volunteer-applications${toQuery({ page, limit: ADMIN_PAGE_SIZE, status, event })}`,
     );
-    redirectIfPastLastPage('/tickets-command/applications/volunteers', page, ADMIN_PAGE_SIZE, data.total, { status });
+    redirectIfPastLastPage('/tickets-command/applications/volunteers', page, ADMIN_PAGE_SIZE, data.total, { status, event });
     return (
       <div className="space-y-4">
-        <ApplicationsManager kind="volunteer" items={data.items} total={data.total} filtered={Boolean(status)} />
+        <ApplicationsManager kind="volunteer" items={data.items} total={data.total} filtered={Boolean(status || event)} events={await events} />
         <Pagination
           basePath="/tickets-command/applications/volunteers"
           page={page}
           limit={ADMIN_PAGE_SIZE}
           total={data.total}
-          params={{ status }}
+          params={{ status, event }}
         />
       </div>
     );

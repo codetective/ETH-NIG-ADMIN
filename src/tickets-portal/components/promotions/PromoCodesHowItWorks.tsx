@@ -16,7 +16,8 @@ export function PromoCodesHowItWorks({ owner }: { owner: 'influencer' | 'communi
         ...(owner === 'event'
           ? []
           : [
-              '"Works for" limits a code to one event; "All events" works everywhere. If the same code exists for one event and for all events, the event-specific one wins at that event.',
+              '"Works for" is the event a code applies to. New codes need one, and it cannot be changed; to reuse a code next year, create it again for the new event.',
+              'Older codes showing "All events" work everywhere and can be given an event once. An event-specific code with the same text wins at that event.',
             ]),
         'Max tickets counts tickets, not orders. Inactive and deleted codes are rejected at checkout.',
         '“Tickets used” includes unpaid reservations (released if payment expires). “Sales” counts confirmed tickets and the amount actually paid.',

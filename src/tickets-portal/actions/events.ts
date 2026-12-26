@@ -36,8 +36,14 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
   const originsRaw = String(formData.get('allowedOrigins') ?? '').trim();
   const daysRaw = String(formData.get('daysJson') ?? '').trim();
 
+  const seriesId = String(formData.get('seriesId') ?? '').trim();
+  const editionKey = String(formData.get('editionKey') ?? '').trim().toLowerCase();
+
   if (!slug || !name || !startsRaw || !endsRaw) {
     return { error: 'Slug, name, start, and end are required.' };
+  }
+  if (Boolean(seriesId) !== Boolean(editionKey)) {
+    return { error: 'Choose a series and enter its edition key, or neither.' };
   }
 
   const startsAt = new Date(startsRaw);
@@ -66,6 +72,7 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
       ...(days ? { days } : {}),
+      ...(seriesId ? { seriesId, editionKey } : {}),
       timezone: String(formData.get('timezone') ?? 'Africa/Lagos').trim() || 'Africa/Lagos',
       ...(allowedOrigins?.length ? { allowedOrigins } : {}),
     });

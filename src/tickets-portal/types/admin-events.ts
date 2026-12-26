@@ -12,6 +12,8 @@ export type AdminEvent = {
   createdAt?: string;
   updatedAt?: string;
   timezone?: string;
+  seriesId?: string;
+  editionKey?: string;
   whatsappUrl?: string;
   telegramUrl?: string;
   websiteUrl?: string;

@@ -17,6 +17,7 @@ import {
 } from '@/tickets-portal/types/admin-applications';
 import { useToast } from '@/tickets-portal/components/ui/ToastProvider';
 import { StatusFilter } from '@/tickets-portal/components/ui/StatusFilter';
+import { EventFilter, type EventOption } from '@/tickets-portal/components/ui/EventFilter';
 import { ModalShell } from '@/tickets-portal/components/ui/ModalShell';
 import { TableCard, tableTd as td, tableTh as th } from '@/tickets-portal/components/ui/TableCard';
 
@@ -51,7 +52,7 @@ function formatDate(value?: string) {
 
 type AnyApplication = VolunteerApplication | InfluencerApplication;
 
-type Props = { total: number; filtered: boolean } & (
+type Props = { total: number; filtered: boolean; events: EventOption[] | null } & (
   | { kind: 'volunteer'; items: VolunteerApplication[] }
   | { kind: 'influencer'; items: InfluencerApplication[] }
 );
@@ -69,7 +70,10 @@ export function ApplicationsManager(props: Props) {
         <p className="text-sm text-stone-500">
           {props.total} {props.total === 1 ? 'application' : 'applications'}
         </p>
-        <StatusFilter statuses={STATUSES} />
+        <div className="flex flex-wrap items-center gap-2">
+          <EventFilter events={props.events} />
+          <StatusFilter statuses={STATUSES} />
+        </div>
       </div>
 
       <TableCard

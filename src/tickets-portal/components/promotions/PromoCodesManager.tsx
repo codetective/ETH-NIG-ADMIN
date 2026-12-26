@@ -152,6 +152,14 @@ function PromoCodeFormModal({
 
         {ownerKind === 'event' ? (
           <input type="hidden" name="eventId" value={ownerId} />
+        ) : code?.eventId ? (
+          <div>
+            <label className={formLabelClass} htmlFor="promo-event">
+              Works for
+            </label>
+            <input id="promo-event" readOnly value={code.eventName ?? 'One event'} className={`${formFieldClass} bg-stone-50`} />
+            <p className={formHintClass}>Cannot be changed. Create the code again for another event.</p>
+          </div>
         ) : (
           <div>
             <label className={formLabelClass} htmlFor="promo-event">
@@ -160,8 +168,10 @@ function PromoCodeFormModal({
             <EventCombobox
               name="eventId"
               inputId="promo-event"
-              initial={code?.eventId ? { id: code.eventId, name: code.eventName ?? 'Current event' } : null}
+              initial={null}
+              emptyOption={{ id: '', name: code ? 'All events' : 'Select an event' }}
             />
+            {code ? <p className={formHintClass}>Once given an event, it cannot be changed.</p> : null}
           </div>
         )}
 

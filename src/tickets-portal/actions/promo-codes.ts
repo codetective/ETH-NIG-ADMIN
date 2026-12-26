@@ -33,7 +33,7 @@ function revalidateOwnerPromos(owner: Owner) {
 
 /**
  * Parses and validates the create/edit form into an API body. Event codes are
- * ownerless and always scoped to their event; on edit a blank max means "no limit".
+ * ownerless and always scoped to their event. New codes need an event; on edit a blank max means "no limit".
  */
 function parsePromoForm(
   formData: FormData,
@@ -68,7 +68,7 @@ function parsePromoForm(
   if (owner.kind === 'community') body.communityId = owner.id;
 
   if (scope) body.eventId = scope;
-  else if (mode === 'update') body.eventId = null;
+  else if (mode === 'create') return { error: 'Choose the event this code works for.' };
 
   if (maxUsesRaw) {
     const maxUses = Number(maxUsesRaw);
