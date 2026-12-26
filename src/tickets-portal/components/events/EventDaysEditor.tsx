@@ -16,8 +16,6 @@ type EventDayValue = {
   endsAt?: string;
 };
 
-type DayDraft = EventDayValue & { id: string };
-
 type Props = {
   name?: string;
   initialDays?: EventDayValue[];
@@ -26,20 +24,13 @@ type Props = {
   idPrefix?: string;
 };
 
-function newId() {
-  return typeof crypto !== 'undefined' && crypto.randomUUID
-    ? crypto.randomUUID()
-    : `day-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
 function dateInputValue(value: string) {
   const match = value.match(/^\d{4}-\d{2}-\d{2}/);
   return match ? match[0] : '';
 }
 
-function dayDraft(day: EventDayValue, timezone: string): DayDraft {
+function dayDraft(day: EventDayValue, timezone: string): EventDayValue {
   return {
-    id: newId(),
     key: day.key,
     date: dateInputValue(day.date),
     label: day.label,
@@ -60,13 +51,13 @@ function nextDayKey(usedKeys: Set<string>) {
 }
 
 export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone = DEFAULT_TIMEZONE, idPrefix = 'event-day' }: Props) {
-  const [days, setDays] = useState<DayDraft[]>(() => initialDays.map((day) => dayDraft(day, timezone)));
+  const [days, setDays] = useState<EventDayValue[]>(() => initialDays.map((day) => dayDraft(day, timezone)));
   const usedKeysRef = useRef(new Set(initialDays.map((day) => day.key)));
 
   const serializedDays = useMemo(
     () =>
       JSON.stringify(
-        days.map(({ id: _id, startsAt, endsAt, ...day }) => ({
+        days.map(({ startsAt, endsAt, ...day }) => ({
           ...day,
           ...(startsAt ? { startsAt } : {}),
           ...(endsAt ? { endsAt } : {}),
@@ -75,8 +66,8 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
     [days],
   );
 
-  function updateDay(id: string, field: keyof EventDayValue, value: string) {
-    setDays((current) => current.map((day) => (day.id === id ? { ...day, [field]: value } : day)));
+  function updateDay(key: string, field: keyof EventDayValue, value: string) {
+    setDays((current) => current.map((day) => (day.key === key ? { ...day, [field]: value } : day)));
   }
 
   function addDay() {
@@ -84,7 +75,6 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
     setDays((current) => [
       ...current,
       {
-        id: newId(),
         key,
         date: '',
         label: `Day ${current.length + 1}`,
@@ -109,9 +99,9 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
       {days.length > 0 ? (
         <div className="space-y-3">
           {days.map((day, index) => {
-            const dayId = `${idPrefix}-${day.id}`;
+            const dayId = `${idPrefix}-${day.key}`;
             return (
-              <fieldset key={day.id} className="rounded-md border border-stone-200 bg-stone-50/60 p-3">
+              <fieldset key={day.key} className="rounded-md border border-stone-200 bg-stone-50/60 p-3">
                 <legend className="px-1 text-[13px] font-medium text-stone-800">Day {index + 1}</legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -121,7 +111,7 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
                       type="date"
                       required
                       value={day.date}
-                      onChange={(event) => updateDay(day.id, 'date', event.target.value)}
+                      onChange={(event) => updateDay(day.key, 'date', event.target.value)}
                       className={fieldClass}
                     />
                   </div>
@@ -132,7 +122,7 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
                       type="text"
                       required
                       value={day.label}
-                      onChange={(event) => updateDay(day.id, 'label', event.target.value)}
+                      onChange={(event) => updateDay(day.key, 'label', event.target.value)}
                       className={fieldClass}
                       placeholder="Day 1"
                     />
@@ -148,7 +138,7 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
                       id={`${dayId}-starts`}
                       type="datetime-local"
                       value={day.startsAt ?? ''}
-                      onChange={(event) => updateDay(day.id, 'startsAt', event.target.value)}
+                      onChange={(event) => updateDay(day.key, 'startsAt', event.target.value)}
                       className={fieldClass}
                     />
                   </div>
@@ -158,14 +148,14 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone 
                       id={`${dayId}-ends`}
                       type="datetime-local"
                       value={day.endsAt ?? ''}
-                      onChange={(event) => updateDay(day.id, 'endsAt', event.target.value)}
+                      onChange={(event) => updateDay(day.key, 'endsAt', event.target.value)}
                       className={fieldClass}
                     />
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setDays((current) => current.filter((entry) => entry.id !== day.id))}
+                  onClick={() => setDays((current) => current.filter((entry) => entry.key !== day.key))}
                   className="mt-3 rounded-md border border-stone-200 bg-white px-3 py-1.5 text-[12px] font-medium text-stone-600 hover:bg-stone-100"
                 >
                   Remove day

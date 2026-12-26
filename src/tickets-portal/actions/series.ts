@@ -11,6 +11,7 @@ import type { ActionState } from '@/tickets-portal/actions/events';
 import type { AdminEvent } from '@/tickets-portal/types/admin-events';
 import type { AdminSeries } from '@/tickets-portal/types/admin-series';
 import { zonedInputToIso } from '@/tickets-portal/lib/zoned-time';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? '').trim();
@@ -97,5 +98,5 @@ export async function createEditionAction(_prev: ActionState, formData: FormData
     return { error: e instanceof Error ? e.message : 'Could not create the edition.' };
   }
 
-  redirect(`/tickets-command/events/${normalizeDocumentId(created._id)}`);
+  redirect(eventConsoleHref(normalizeDocumentId(created._id)));
 }

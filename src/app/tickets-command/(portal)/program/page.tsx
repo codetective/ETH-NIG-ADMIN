@@ -124,7 +124,7 @@ function BrandLists({ data }: { data: ProgramEventLists }) {
             <span>{fmtDate(data.event.startsAt)} → {fmtDate(data.event.endsAt)}</span>
             {eventId ? (
               <Link
-                href={`/tickets-command/events/${eventId}`}
+                href={`/tickets-command/events-v2/${eventId}`}
                 prefetch={false}
                 className="font-medium text-stone-800 underline-offset-4 hover:underline"
               >
@@ -169,7 +169,7 @@ function BrandLists({ data }: { data: ProgramEventLists }) {
                       <td className={`${td} font-medium text-stone-900`}>
                         {eventId ? (
                           <Link
-                            href={`/tickets-command/events/${eventId}/registrations/${reg._id}`}
+                            href={`/tickets-command/events-v2/${eventId}/registrations/${reg._id}`}
                             prefetch={false}
                             className="hover:underline"
                           >

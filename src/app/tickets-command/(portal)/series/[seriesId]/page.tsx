@@ -4,6 +4,7 @@ import { ticketsApiGet } from '@/tickets-portal/lib/tickets-api.server';
 import type { AdminEvent, Paginated } from '@/tickets-portal/types/admin-events';
 import type { AdminSeries } from '@/tickets-portal/types/admin-series';
 import { fetchEditionOptions } from '@/tickets-portal/data/series-read';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 import { formatInZone } from '@/tickets-portal/lib/zoned-time';
 import {
@@ -96,7 +97,7 @@ export default async function SeriesDetailPage({
             return (
               <tr key={eventId} className={tableRow}>
                 <td className={`${td} font-medium text-stone-900`}>
-                  <Link href={`/tickets-command/events/${eventId}`} prefetch={false} className="hover:underline">
+                  <Link href={eventConsoleHref(eventId)} prefetch={false} className="hover:underline">
                     {ev.name}
                   </Link>
                 </td>

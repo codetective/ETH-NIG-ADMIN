@@ -181,7 +181,7 @@ export function CreateEventForm({
             {pending ? 'Creating…' : 'Create event'}
           </button>
           <Link
-            href="/tickets-command/events"
+            href="/tickets-command/events-v2"
             className="rounded-md border border-stone-200 px-4 py-2.5 text-[14px] text-stone-600 hover:bg-stone-50"
           >
             Cancel

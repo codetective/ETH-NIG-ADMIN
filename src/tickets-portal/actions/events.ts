@@ -1,5 +1,6 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import {
   ticketsApiDelete,
@@ -9,6 +10,7 @@ import {
 } from '@/tickets-portal/lib/tickets-api.server';
 import type { AdminEvent, EventStatus, Paginated } from '@/tickets-portal/types/admin-events';
 import { parseEventSchedule } from '@/tickets-portal/lib/event-schedule';
+import { eventConsoleHref } from '@/tickets-portal/lib/event-console';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 
 export type ActionState = { error?: string } | undefined;
@@ -61,7 +63,7 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
     return { error: e instanceof Error ? e.message : 'Could not create event.' };
   }
 
-  redirect(`/tickets-command/events/${normalizeDocumentId(created._id)}`);
+  redirect(eventConsoleHref(normalizeDocumentId(created._id)));
 }
 
 export async function updateEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -104,6 +106,8 @@ export async function updateEventAction(_prev: ActionState, formData: FormData):
     return { error: e instanceof Error ? e.message : 'Could not update event.' };
   }
 
+  // The console header is a layout, which a redirect alone leaves showing the old values.
+  revalidatePath(eventConsoleHref(eventId), 'layout');
   redirect(eventReturnTo(formData, eventId, 'settings'));
 }
 
@@ -126,6 +130,8 @@ export async function setEventStatusAction(_prev: ActionState, formData: FormDat
     return { error: e instanceof Error ? e.message : 'Could not update status.' };
   }
 
+  // The console header is a layout, which a redirect alone leaves showing the old values.
+  revalidatePath(eventConsoleHref(eventId), 'layout');
   redirect(eventReturnTo(formData, eventId, 'settings'));
 }
 

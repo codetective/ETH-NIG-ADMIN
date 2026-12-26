@@ -11,7 +11,7 @@ export default async function NewEventPage({ searchParams }: { searchParams: Pro
     <div className="space-y-8">
       <div>
         <Link
-          href="/tickets-command/events"
+          href="/tickets-command/events-v2"
           className="text-[14px] text-stone-600 hover:text-stone-900"
         >
           ← Events

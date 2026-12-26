@@ -11,9 +11,15 @@ export function overviewEventId(ref: unknown): string | null {
   return null;
 }
 
+/** Side events have their own pages; the console only opens main events. */
+function eventBase(ref: unknown) {
+  const isSide = typeof ref === 'object' && ref !== null && 'kind' in ref && ref.kind === 'side';
+  return isSide ? '/tickets-command/side-events' : '/tickets-command/events-v2';
+}
+
 export function overviewEventHref(ref: unknown): string | null {
   const eventId = overviewEventId(ref);
-  return eventId ? `/tickets-command/events/${eventId}` : null;
+  return eventId ? `${eventBase(ref)}/${eventId}` : null;
 }
 
 export function overviewPaymentHref(paymentId: unknown): string | null {
@@ -26,5 +32,5 @@ export function overviewRegistrationHref(eventRef: unknown, registrationRef: unk
   const eventId = overviewEventId(eventRef);
   if (!eventId || registrationRef == null || typeof registrationRef !== 'object') return null;
   const rid = '_id' in registrationRef ? normalizeDocumentId((registrationRef as { _id: unknown })._id) : '';
-  return rid ? `/tickets-command/events/${eventId}/registrations/${rid}` : null;
+  return rid ? `${eventBase(eventRef)}/${eventId}/registrations/${rid}` : null;
 }
