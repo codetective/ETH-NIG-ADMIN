@@ -61,6 +61,18 @@ export function zonedWallTimeToIso(date: string, time: string, timeZone: string)
   }
 }
 
+/** `<input type="datetime-local">` value for an instant, in `timeZone`. */
+export function isoToZonedInput(iso: string, timeZone: string): string {
+  const { date, time } = isoToZonedWallTime(iso, timeZone);
+  return date && `${date}T${time}`;
+}
+
+/** Reads a `<input type="datetime-local">` value as wall time in `timeZone`. */
+export function zonedInputToIso(value: string, timeZone: string): string | null {
+  const [date = '', time = ''] = value.trim().split('T');
+  return zonedWallTimeToIso(date, time.slice(0, 5), timeZone);
+}
+
 /** "12 Nov 2026, 10:00" style formatting in the event's zone. */
 export function formatInZone(iso: string | null | undefined, timeZone: string, withTime = true): string {
   if (!iso) return '—';

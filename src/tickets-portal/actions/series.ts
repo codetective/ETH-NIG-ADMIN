@@ -10,7 +10,7 @@ import {
 import type { ActionState } from '@/tickets-portal/actions/events';
 import type { AdminEvent } from '@/tickets-portal/types/admin-events';
 import type { AdminSeries } from '@/tickets-portal/types/admin-series';
-import { zonedWallTimeToIso } from '@/tickets-portal/lib/zoned-time';
+import { zonedInputToIso } from '@/tickets-portal/lib/zoned-time';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? '').trim();
@@ -77,10 +77,8 @@ export async function createEditionAction(_prev: ActionState, formData: FormData
 
   // The form's wall times are in the event's timezone, whatever zone this server runs in.
   const timezone = text(formData, 'timezone');
-  const [startsAt, endsAt] = ['startsAt', 'endsAt'].map((key) => {
-    const [date = '', time = ''] = text(formData, key).split('T');
-    return zonedWallTimeToIso(date, time.slice(0, 5), timezone);
-  });
+  const startsAt = zonedInputToIso(text(formData, 'startsAt'), timezone);
+  const endsAt = zonedInputToIso(text(formData, 'endsAt'), timezone);
   if (!startsAt || !endsAt) return { error: 'Enter a valid start and end.' };
   if (Date.parse(endsAt) <= Date.parse(startsAt)) return { error: 'End must be after start.' };
 

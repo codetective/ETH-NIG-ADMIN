@@ -12,7 +12,8 @@ import type { AdminTicketTier } from '@/tickets-portal/types/admin-tiers';
 import { formatMinorToNgn } from '@/tickets-portal/lib/format-money';
 import { minorToNairaInput } from '@/tickets-portal/lib/money-input';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
-import { toDatetimeLocalValue } from '@/tickets-portal/lib/datetime-local';
+import { DEFAULT_TIMEZONE } from '@/tickets-portal/lib/timezones';
+import { isoToZonedInput } from '@/tickets-portal/lib/zoned-time';
 import { BenefitsListEditor } from '@/tickets-portal/components/events/BenefitsListEditor';
 import { VolumeDiscountEditor } from '@/tickets-portal/components/events/VolumeDiscountEditor';
 
@@ -99,10 +100,12 @@ function TierSlideout({
 
 function EarlyBirdFields({
   idPrefix,
+  timezone,
   tier,
   showClear,
 }: {
   idPrefix: string;
+  timezone: string;
   tier?: AdminTicketTier;
   /** Edit mode: offer to wipe early bird if tier already has it */
   showClear?: boolean;
@@ -113,7 +116,7 @@ function EarlyBirdFields({
       tier.earlyBirdPriceMinor != null ||
       (tier.earlyBirdCapacity != null && tier.earlyBirdCapacity > 0));
 
-  const endsDefault = tier?.earlyBirdEndsAt ? toDatetimeLocalValue(tier.earlyBirdEndsAt) : '';
+  const endsDefault = tier?.earlyBirdEndsAt ? isoToZonedInput(tier.earlyBirdEndsAt, timezone) : '';
   const priceDefault =
     tier?.earlyBirdPriceMinor != null ? minorToNairaInput(tier.earlyBirdPriceMinor) : '';
   const capDefault =
@@ -127,8 +130,9 @@ function EarlyBirdFields({
       </p>
       <div>
         <label className={labelClass} htmlFor={`${idPrefix}-eb-end`}>
-          Ends at <span className="font-normal text-stone-400">(local)</span>
+          Ends at <span className="font-normal text-stone-400">({timezone} time)</span>
         </label>
+        <input type="hidden" name="timezone" value={timezone} />
         <input
           id={`${idPrefix}-eb-end`}
           name="earlyBirdEndsAt"
@@ -177,7 +181,7 @@ function EarlyBirdFields({
   );
 }
 
-function AddTierForm({ eventId, onDone, returnTo }: { eventId: string; onDone?: () => void; returnTo?: string }) {
+function AddTierForm({ eventId, timezone, onDone, returnTo }: { eventId: string; timezone: string; onDone?: () => void; returnTo?: string }) {
   const [state, action, pending] = useActionState(createTierAction, undefined as ActionState);
   const [isFree, setIsFree] = useState(false);
 
@@ -270,7 +274,7 @@ function AddTierForm({ eventId, onDone, returnTo }: { eventId: string; onDone?: 
           </label>
           <input id="new-cap" name="capacity" type="number" min="0" className={fieldClass} />
         </div>
-        {!isFree ? <EarlyBirdFields idPrefix="new-eb" /> : null}
+        {!isFree ? <EarlyBirdFields idPrefix="new-eb" timezone={timezone} /> : null}
         <div className="flex flex-wrap gap-3 pt-2">
           <button
             type="submit"
@@ -292,7 +296,7 @@ function AddTierForm({ eventId, onDone, returnTo }: { eventId: string; onDone?: 
   );
 }
 
-function TierRow({ tier, eventId, returnTo }: { tier: AdminTicketTier; eventId: string; returnTo?: string }) {
+function TierRow({ tier, eventId, timezone, returnTo }: { tier: AdminTicketTier; eventId: string; timezone: string; returnTo?: string }) {
   const id = tierId(tier);
   const [updateState, updateAction, updatePending] = useActionState(updateTierAction, undefined as ActionState);
   const [deleteState, deleteAction, deletePending] = useActionState(deleteTierAction, undefined as ActionState);
@@ -452,7 +456,7 @@ function TierRow({ tier, eventId, returnTo }: { tier: AdminTicketTier; eventId: 
                       className={fieldClass}
                     />
                   </div>
-                  {!isFree ? <EarlyBirdFields idPrefix={`eb-${id}`} tier={tier} showClear /> : null}
+                  {!isFree ? <EarlyBirdFields idPrefix={`eb-${id}`} timezone={timezone} tier={tier} showClear /> : null}
                   <div>
                     <label className={labelClass} htmlFor={`st-${id}`}>
                       Status
@@ -481,10 +485,12 @@ function TierRow({ tier, eventId, returnTo }: { tier: AdminTicketTier; eventId: 
 
 export function EventTiersSection({
   eventId,
+  timezone = DEFAULT_TIMEZONE,
   initialTiers,
   returnTo,
 }: {
   eventId: string;
+  timezone?: string;
   initialTiers: AdminTicketTier[];
   returnTo?: string;
 }) {
@@ -513,7 +519,7 @@ export function EventTiersSection({
       </div>
 
       <TierSlideout open={showAddPanel} title="New tier" onClose={() => setShowAddPanel(false)}>
-        <AddTierForm eventId={eventId} onDone={() => setShowAddPanel(false)} returnTo={returnTo} />
+        <AddTierForm eventId={eventId} timezone={timezone} onDone={() => setShowAddPanel(false)} returnTo={returnTo} />
       </TierSlideout>
 
       {count === 0 ? (
@@ -544,7 +550,7 @@ export function EventTiersSection({
               </tr>
             </thead>
             {initialTiers.map((tier) => (
-              <TierRow key={tierId(tier)} tier={tier} eventId={eventId} returnTo={returnTo} />
+              <TierRow key={tierId(tier)} tier={tier} eventId={eventId} timezone={timezone} returnTo={returnTo} />
             ))}
           </table>
         </div>

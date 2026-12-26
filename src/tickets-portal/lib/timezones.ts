@@ -1,3 +1,6 @@
+/** Used when an event has no timezone; the API applies the same default. */
+export const DEFAULT_TIMEZONE = 'Africa/Lagos';
+
 export const TIMEZONE_OPTIONS = [
   'Africa/Lagos',
   'Africa/Accra',

@@ -10,8 +10,8 @@ import {
 } from '@/tickets-portal/actions/events';
 import type { AdminEvent, EventStatus } from '@/tickets-portal/types/admin-events';
 import type { AdminFormField } from '@/tickets-portal/types/admin-form-fields';
-import { toDatetimeLocalValue } from '@/tickets-portal/lib/datetime-local';
-import { TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
+import { isoToZonedInput } from '@/tickets-portal/lib/zoned-time';
+import { DEFAULT_TIMEZONE, TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
 import { DetailIntegrationHint } from '@/tickets-portal/components/events/IntegrationHintCollapsible';
 import { EventTiersSection } from '@/tickets-portal/components/events/EventTiersSection';
 import { EventDaysEditor } from '@/tickets-portal/components/events/EventDaysEditor';
@@ -182,6 +182,7 @@ export function EventDetailForms({
   const [deleteState, deleteAction, deletePending] = useActionState(deleteEventAction, undefined as ActionState);
   const [statusState, statusAction, statusPending] = useActionState(setEventStatusAction, undefined as ActionState);
 
+  const timezone = event.timezone || DEFAULT_TIMEZONE;
   const originsText = (event.allowedOrigins ?? []).join('\n');
   const tierCount = tiers.length;
   const sortedFields = sortFormFields(formFields);
@@ -273,7 +274,7 @@ export function EventDetailForms({
               name="startsAt"
               type="datetime-local"
               required
-              defaultValue={toDatetimeLocalValue(event.startsAt)}
+              defaultValue={isoToZonedInput(event.startsAt, timezone)}
               className={fieldClass}
             />
           </div>
@@ -287,7 +288,7 @@ export function EventDetailForms({
               name="endsAt"
               type="datetime-local"
               required
-              defaultValue={toDatetimeLocalValue(event.endsAt)}
+              defaultValue={isoToZonedInput(event.endsAt, timezone)}
               className={fieldClass}
             />
           </div>
@@ -298,15 +299,17 @@ export function EventDetailForms({
               id="timezone"
               name="timezone"
               className={fieldClass}
-              defaultValue={TIMEZONE_OPTIONS.includes(event.timezone as (typeof TIMEZONE_OPTIONS)[number]) ? event.timezone : 'Africa/Lagos'}
+              defaultValue={timezone}
             >
-              {TIMEZONE_OPTIONS.map((timezone) => (
-                <option key={timezone} value={timezone}>{timezone}</option>
+              {!(TIMEZONE_OPTIONS as readonly string[]).includes(timezone) ? <option value={timezone}>{timezone}</option> : null}
+              {TIMEZONE_OPTIONS.map((option) => (
+                <option key={option} value={option}>{option}</option>
               ))}
             </select>
+            <p className="mt-1.5 text-[12px] text-stone-500">Start, end and day times are in this timezone.</p>
           </div>
 
-          <EventDaysEditor initialDays={event.days} />
+          <EventDaysEditor initialDays={event.days} timezone={timezone} />
 
           <div>
             <label htmlFor="allowedOrigins" className={labelClass}>
@@ -398,7 +401,7 @@ export function EventDetailForms({
 
 
       <div id="section-tiers" className="scroll-mt-24 border-l-2 border-stone-300 pl-5 sm:scroll-mt-28 sm:pl-6">
-        <EventTiersSection eventId={eventId} initialTiers={tiers} />
+        <EventTiersSection eventId={eventId} timezone={timezone} initialTiers={tiers} />
       </div>
 
       <br />

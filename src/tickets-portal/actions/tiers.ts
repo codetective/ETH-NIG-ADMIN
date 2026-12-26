@@ -3,6 +3,8 @@
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { ticketsApiDelete, ticketsApiPatch, ticketsApiPost } from '@/tickets-portal/lib/tickets-api.server';
 import { nairaInputToMinor } from '@/tickets-portal/lib/money-input';
+import { DEFAULT_TIMEZONE } from '@/tickets-portal/lib/timezones';
+import { zonedInputToIso } from '@/tickets-portal/lib/zoned-time';
 import type { AdminTicketTier } from '@/tickets-portal/types/admin-tiers';
 import type { ActionState } from '@/tickets-portal/actions/events';
 
@@ -28,12 +30,11 @@ function parseDiscounts(text: string): unknown[] | undefined {
   }
 }
 
-function parseDatetimeLocalToIso(formData: FormData, key: string): string | undefined {
-  const raw = String(formData.get(key) ?? '').trim();
+/** Wall time in the event's timezone. Undefined when blank, null when invalid. */
+function parseEarlyBirdEnd(formData: FormData): string | null | undefined {
+  const raw = String(formData.get('earlyBirdEndsAt') ?? '').trim();
   if (!raw) return undefined;
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return undefined;
-  return d.toISOString();
+  return zonedInputToIso(raw, String(formData.get('timezone') ?? '') || DEFAULT_TIMEZONE);
 }
 
 function parseOptionalNonNegInt(formData: FormData, key: string): number | undefined {
@@ -93,7 +94,8 @@ export async function createTierAction(_prev: ActionState, formData: FormData): 
   }
 
   if (!isFree) {
-    const ebIso = parseDatetimeLocalToIso(formData, 'earlyBirdEndsAt');
+    const ebIso = parseEarlyBirdEnd(formData);
+    if (ebIso === null) return { error: 'Enter a valid early bird end.' };
     const ebPrice = parseOptionalNairaMinor(formData, 'earlyBirdPriceMajor');
     const ebCap = parseOptionalNonNegInt(formData, 'earlyBirdCapacity');
     if (ebIso !== undefined) body.earlyBirdEndsAt = ebIso;
@@ -176,7 +178,8 @@ export async function updateTierAction(_prev: ActionState, formData: FormData): 
     patch.earlyBirdPriceMinor = null;
     patch.earlyBirdCapacity = null;
   } else if (!isFree) {
-    const ebIso = parseDatetimeLocalToIso(formData, 'earlyBirdEndsAt');
+    const ebIso = parseEarlyBirdEnd(formData);
+    if (ebIso === null) return { error: 'Enter a valid early bird end.' };
     const ebPrice = parseOptionalNairaMinor(formData, 'earlyBirdPriceMajor');
     const ebCap = parseOptionalNonNegInt(formData, 'earlyBirdCapacity');
     if (ebIso !== undefined) patch.earlyBirdEndsAt = ebIso;

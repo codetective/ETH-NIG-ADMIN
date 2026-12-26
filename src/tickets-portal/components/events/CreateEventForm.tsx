@@ -4,7 +4,7 @@ import { useActionState, useState } from 'react';
 import { createEventAction, type ActionState } from '@/tickets-portal/actions/events';
 import Link from 'next/link';
 import { slugifyFromTitle } from '@/tickets-portal/lib/slugify';
-import { TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
+import { DEFAULT_TIMEZONE, TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
 import { CreateIntegrationHint } from '@/tickets-portal/components/events/IntegrationHintCollapsible';
 import type { SeriesOption } from '@/tickets-portal/data/series-read';
 import { EventDaysEditor } from '@/tickets-portal/components/events/EventDaysEditor';
@@ -149,11 +149,12 @@ export function CreateEventForm({
 
         <div>
           <label htmlFor="timezone" className={labelClass}>Timezone</label>
-          <select id="timezone" name="timezone" className={fieldClass} defaultValue="Africa/Lagos">
+          <select id="timezone" name="timezone" className={fieldClass} defaultValue={DEFAULT_TIMEZONE}>
             {TIMEZONE_OPTIONS.map((timezone) => (
               <option key={timezone} value={timezone}>{timezone}</option>
             ))}
           </select>
+          <p className="mt-1.5 text-[12px] text-stone-500">Start, end and day times are in this timezone.</p>
         </div>
 
         <EventDaysEditor />

@@ -5,14 +5,15 @@ import { deleteEventAction, setEventStatusAction, updateEventAction, type Action
 import { EventDaysEditor } from '@/tickets-portal/components/events/EventDaysEditor';
 import { DetailIntegrationHint } from '@/tickets-portal/components/events/IntegrationHintCollapsible';
 import { consoleCard, consoleField, consoleLabel } from '@/tickets-portal/components/events-v2/SectionHeader';
-import { toDatetimeLocalValue } from '@/tickets-portal/lib/datetime-local';
-import { TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
+import { isoToZonedInput } from '@/tickets-portal/lib/zoned-time';
+import { DEFAULT_TIMEZONE, TIMEZONE_OPTIONS } from '@/tickets-portal/lib/timezones';
 import type { AdminEvent, EventStatus } from '@/tickets-portal/types/admin-events';
 
 export function EventSettings({ event }: { event: AdminEvent }) {
   const [updateState, updateAction, updating] = useActionState(updateEventAction, undefined as ActionState);
   const [statusState, statusAction, statusPending] = useActionState(setEventStatusAction, undefined as ActionState);
   const [deleteState, deleteAction, deleting] = useActionState(deleteEventAction, undefined as ActionState);
+  const timezone = event.timezone || DEFAULT_TIMEZONE;
   const [clearDays, setClearDays] = useState(false);
   const returnTo = `/tickets-command/events-v2/${event._id}/settings`;
 
@@ -53,18 +54,19 @@ export function EventSettings({ event }: { event: AdminEvent }) {
             </div>
             <div>
               <label htmlFor="v2-start" className={consoleLabel}>Starts</label>
-              <input id="v2-start" name="startsAt" type="datetime-local" required defaultValue={toDatetimeLocalValue(event.startsAt)} className={consoleField} />
+              <input id="v2-start" name="startsAt" type="datetime-local" required defaultValue={isoToZonedInput(event.startsAt, timezone)} className={consoleField} />
             </div>
             <div>
               <label htmlFor="v2-end" className={consoleLabel}>Ends</label>
-              <input id="v2-end" name="endsAt" type="datetime-local" required defaultValue={toDatetimeLocalValue(event.endsAt)} className={consoleField} />
+              <input id="v2-end" name="endsAt" type="datetime-local" required defaultValue={isoToZonedInput(event.endsAt, timezone)} className={consoleField} />
             </div>
             <div>
               <label htmlFor="v2-timezone" className={consoleLabel}>Timezone</label>
-              <select id="v2-timezone" name="timezone" defaultValue={event.timezone ?? 'Africa/Lagos'} className={consoleField}>
-                {!TIMEZONE_OPTIONS.includes(event.timezone as (typeof TIMEZONE_OPTIONS)[number]) ? <option value={event.timezone}>{event.timezone}</option> : null}
-                {TIMEZONE_OPTIONS.map((timezone) => <option key={timezone} value={timezone}>{timezone}</option>)}
+              <select id="v2-timezone" name="timezone" defaultValue={timezone} className={consoleField}>
+                {!(TIMEZONE_OPTIONS as readonly string[]).includes(timezone) ? <option value={timezone}>{timezone}</option> : null}
+                {TIMEZONE_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
               </select>
+              <p className="mt-1.5 text-xs text-stone-500">Start, end and day times are in this timezone.</p>
             </div>
             <div>
               <span className={consoleLabel}>Event slug</span>
@@ -73,7 +75,7 @@ export function EventSettings({ event }: { event: AdminEvent }) {
           </div>
           <div className="border-t border-stone-100 pt-5">
             <h4 className="mb-2 text-sm font-semibold text-stone-900">Event days</h4>
-            <EventDaysEditor initialDays={event.days} />
+            <EventDaysEditor initialDays={event.days} timezone={timezone} />
             {event.days?.length ? (
               <label className="mt-3 flex items-start gap-2 text-xs text-stone-600">
                 <input type="checkbox" name="clearDays" checked={clearDays} onChange={(e) => setClearDays(e.target.checked)} className="mt-0.5" />

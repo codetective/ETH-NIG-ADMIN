@@ -8,6 +8,7 @@ import {
   ticketsApiPost,
 } from '@/tickets-portal/lib/tickets-api.server';
 import type { AdminEvent, EventStatus, Paginated } from '@/tickets-portal/types/admin-events';
+import { parseEventSchedule } from '@/tickets-portal/lib/event-schedule';
 import { normalizeDocumentId } from '@/tickets-portal/lib/mongo-json';
 
 export type ActionState = { error?: string } | undefined;
@@ -17,45 +18,24 @@ function eventReturnTo(formData: FormData, eventId: string, section: string) {
   return formData.get('returnTo') === expected ? expected : `/tickets-command/events/${eventId}`;
 }
 
-function parseJsonArray(formData: FormData, key: string): unknown[] | undefined {
-  const raw = String(formData.get(key) ?? '').trim();
-  if (!raw) return undefined;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function createEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const slug = String(formData.get('slug') ?? '').trim().toLowerCase();
   const name = String(formData.get('name') ?? '').trim();
-  const startsRaw = String(formData.get('startsAt') ?? '');
-  const endsRaw = String(formData.get('endsAt') ?? '');
   const originsRaw = String(formData.get('allowedOrigins') ?? '').trim();
-  const daysRaw = String(formData.get('daysJson') ?? '').trim();
 
   const seriesId = String(formData.get('seriesId') ?? '').trim();
   const editionKey = String(formData.get('editionKey') ?? '').trim().toLowerCase();
 
-  if (!slug || !name || !startsRaw || !endsRaw) {
-    return { error: 'Slug, name, start, and end are required.' };
+  if (!slug || !name) {
+    return { error: 'Slug and name are required.' };
   }
   if (Boolean(seriesId) !== Boolean(editionKey)) {
     return { error: 'Choose a series and enter its edition key, or neither.' };
   }
 
-  const startsAt = new Date(startsRaw);
-  const endsAt = new Date(endsRaw);
-  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
-    return { error: 'Invalid dates.' };
-  }
-  if (endsAt <= startsAt) {
-    return { error: 'End must be after start.' };
-  }
-  const days = parseJsonArray(formData, 'daysJson');
-  if (daysRaw && !days) return { error: 'Days must be valid JSON array.' };
+  const schedule = parseEventSchedule(formData);
+  if ('error' in schedule) return schedule;
+  const { startsAt, endsAt, timezone, days } = schedule;
 
   const allowedOrigins = originsRaw
     ? originsRaw
@@ -69,11 +49,11 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
     created = await ticketsApiPost<AdminEvent, Record<string, unknown>>('/admin/events', {
       slug,
       name,
-      startsAt: startsAt.toISOString(),
-      endsAt: endsAt.toISOString(),
+      startsAt,
+      endsAt,
       ...(days ? { days } : {}),
       ...(seriesId ? { seriesId, editionKey } : {}),
-      timezone: String(formData.get('timezone') ?? 'Africa/Lagos').trim() || 'Africa/Lagos',
+      timezone,
       ...(allowedOrigins?.length ? { allowedOrigins } : {}),
     });
   } catch (e) {
@@ -87,25 +67,15 @@ export async function createEventAction(_prev: ActionState, formData: FormData):
 export async function updateEventAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const eventId = String(formData.get('eventId') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim();
-  const startsRaw = String(formData.get('startsAt') ?? '');
-  const endsRaw = String(formData.get('endsAt') ?? '');
   const originsRaw = String(formData.get('allowedOrigins') ?? '').trim();
-  const daysRaw = String(formData.get('daysJson') ?? '').trim();
 
-  if (!eventId || !name || !startsRaw || !endsRaw) {
-    return { error: 'Name, start, and end are required.' };
+  if (!eventId || !name) {
+    return { error: 'Name is required.' };
   }
 
-  const startsAt = new Date(startsRaw);
-  const endsAt = new Date(endsRaw);
-  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime())) {
-    return { error: 'Invalid dates.' };
-  }
-  if (endsAt <= startsAt) {
-    return { error: 'End must be after start.' };
-  }
-  const days = parseJsonArray(formData, 'daysJson');
-  if (daysRaw && !days) return { error: 'Days must be valid JSON array.' };
+  const schedule = parseEventSchedule(formData);
+  if ('error' in schedule) return schedule;
+  const { startsAt, endsAt, timezone, days } = schedule;
   // Clearing configured days changes registration/check-in behaviour, so it is
   // an explicit opt-in (checkbox), not an inferred consequence of a blank field.
   const clearDays = formData.get('clearDays') === 'on';
@@ -120,10 +90,10 @@ export async function updateEventAction(_prev: ActionState, formData: FormData):
   try {
     await ticketsApiPatch<AdminEvent, Record<string, unknown>>(`/admin/events/${eventId}`, {
       name,
-      startsAt: startsAt.toISOString(),
-      endsAt: endsAt.toISOString(),
+      startsAt,
+      endsAt,
       ...(clearDays ? { days: [] } : days ? { days } : {}),
-      timezone: String(formData.get('timezone') ?? 'Africa/Lagos').trim() || 'Africa/Lagos',
+      timezone,
       allowedOrigins,
       ...(formData.has('websiteUrl') ? {websiteUrl:String(formData.get('websiteUrl')??'').trim()} : {}),
       ...(formData.has('whatsappUrl') ? {whatsappUrl:String(formData.get('whatsappUrl')??'').trim()} : {}),

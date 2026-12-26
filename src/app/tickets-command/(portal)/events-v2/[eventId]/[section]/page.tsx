@@ -72,7 +72,7 @@ export default async function EventConsoleSection({ params, searchParams }: {
   if (section === 'tickets') {
     try {
       const tiers = await loadTiers(eventId);
-      return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Tickets & pricing" description="Manage the tiers, capacities, early bird prices and benefits sold for this event." /><div className={consoleCard}><EventTiersSection eventId={eventId} initialTiers={tiers} returnTo={sectionPath} /></div></div>;
+      return <div className="space-y-6"><SectionHeader eyebrow="Checkout" title="Tickets & pricing" description="Manage the tiers, capacities, early bird prices and benefits sold for this event." /><div className={consoleCard}><EventTiersSection eventId={eventId} timezone={event.timezone} initialTiers={tiers} returnTo={sectionPath} /></div></div>;
     } catch (error) { unstable_rethrow(error); return <ErrorCard error={error} label="ticket tiers" />; }
   }
 

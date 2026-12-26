@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { toDatetimeLocalValue } from '@/tickets-portal/lib/datetime-local';
+import { DEFAULT_TIMEZONE } from '@/tickets-portal/lib/timezones';
+import { isoToZonedInput } from '@/tickets-portal/lib/zoned-time';
 
 const fieldClass =
   'w-full rounded-md border border-stone-200 bg-white px-3 py-2.5 text-[15px] text-stone-900 outline-none focus:border-stone-300 focus:ring-2 focus:ring-stone-900/10';
@@ -20,6 +21,8 @@ type DayDraft = EventDayValue & { id: string };
 type Props = {
   name?: string;
   initialDays?: EventDayValue[];
+  /** The event's saved timezone, which the times are shown in. */
+  timezone?: string;
   idPrefix?: string;
 };
 
@@ -34,14 +37,14 @@ function dateInputValue(value: string) {
   return match ? match[0] : '';
 }
 
-function dayDraft(day: EventDayValue): DayDraft {
+function dayDraft(day: EventDayValue, timezone: string): DayDraft {
   return {
     id: newId(),
     key: day.key,
     date: dateInputValue(day.date),
     label: day.label,
-    startsAt: day.startsAt ? toDatetimeLocalValue(day.startsAt) : '',
-    endsAt: day.endsAt ? toDatetimeLocalValue(day.endsAt) : '',
+    startsAt: day.startsAt ? isoToZonedInput(day.startsAt, timezone) : '',
+    endsAt: day.endsAt ? isoToZonedInput(day.endsAt, timezone) : '',
   };
 }
 
@@ -56,8 +59,8 @@ function nextDayKey(usedKeys: Set<string>) {
   return key;
 }
 
-export function EventDaysEditor({ name = 'daysJson', initialDays = [], idPrefix = 'event-day' }: Props) {
-  const [days, setDays] = useState<DayDraft[]>(() => initialDays.map(dayDraft));
+export function EventDaysEditor({ name = 'daysJson', initialDays = [], timezone = DEFAULT_TIMEZONE, idPrefix = 'event-day' }: Props) {
+  const [days, setDays] = useState<DayDraft[]>(() => initialDays.map((day) => dayDraft(day, timezone)));
   const usedKeysRef = useRef(new Set(initialDays.map((day) => day.key)));
 
   const serializedDays = useMemo(
@@ -99,7 +102,7 @@ export function EventDaysEditor({ name = 'daysJson', initialDays = [], idPrefix 
         </p>
         <p className="text-[12px] text-stone-500">
           Leave this empty for a single-day event. Add one row per day for a multi-day event. Day IDs are generated
-          automatically and are used internally for ticket check-in.
+          automatically and are used internally for ticket check-in. Times are in the event&apos;s timezone.
         </p>
       </div>
 
